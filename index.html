@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rx 트루버디 임상 증례 퀴즈</title>
+<style>
+  :root{
+    --teal-900:#0b3d3a;
+    --teal-700:#13615b;
+    --teal-600:#178a80;
+    --teal-500:#1ea597;
+    --teal-100:#e3f3f0;
+    --ink:#1f2a28;
+    --muted:#5d6b68;
+    --paper:#fbfaf7;
+    --card:#ffffff;
+    --line:#e2e8e6;
+    --warn-bg:#fdecec;
+    --warn-line:#f3b9b9;
+    --warn-text:#a33333;
+    --ok-bg:#e9f6ef;
+    --ok-line:#9fd9b8;
+    --ok-text:#1c7a47;
+    --radius:18px;
+    --shadow: 0 10px 30px rgba(11,61,58,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(30,165,151,0.10), transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, rgba(11,61,58,0.08), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .page{width:100%;max-width:640px;}
+  .top-eyebrow{
+    display:flex;align-items:center;gap:10px;
+    color:var(--teal-700);font-size:13px;font-weight:700;
+    letter-spacing:0.06em;margin-bottom:10px;
+  }
+  .top-eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--teal-500);
+    box-shadow:0 0 0 4px rgba(30,165,151,0.15);
+  }
+  h1{font-size:26px;line-height:1.35;margin:0 0 4px;font-weight:800;color:var(--teal-900);letter-spacing:-0.01em;}
+  .subtitle{color:var(--muted);font-size:14px;margin:0 0 26px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;margin-bottom:18px;
+  }
+  .photo-wrap{width:100%;aspect-ratio:4/3;overflow:hidden;background:#eee;position:relative;}
+  .photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 0.3s ease;}
+  .case-tag{
+    position:absolute;top:14px;left:14px;
+    background:rgba(11,61,58,0.78);color:#fff;
+    font-size:12px;font-weight:700;padding:6px 12px;
+    border-radius:999px;backdrop-filter:blur(2px);letter-spacing:0.02em;
+  }
+  .case-body{padding:24px 22px 22px;}
+  .case-label{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;color:var(--teal-600);
+    background:var(--teal-100);padding:4px 10px;
+    border-radius:999px;margin-bottom:12px;
+  }
+  .case-title{font-size:17px;font-weight:700;color:var(--ink);margin:0 0 10px;}
+  .case-desc{font-size:14.5px;line-height:1.75;color:#3c4744;margin:0;}
+  .case-desc b{color:var(--teal-900);font-weight:700;}
+
+  .question-card{padding:22px 22px 26px;}
+  .question-text{font-size:16px;font-weight:700;line-height:1.6;color:var(--teal-900);margin:0 0 18px;}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+  .choice{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:14px 16px;border:1.5px solid var(--line);
+    border-radius:12px;background:#fff;cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+    font-size:14.5px;line-height:1.55;color:var(--ink);text-align:left;
+  }
+  .choice:hover{border-color:var(--teal-500);background:var(--teal-100);}
+  .choice.correct{border-color:var(--ok-line);background:var(--ok-bg);}
+  .choice.wrong{border-color:var(--warn-line);background:var(--warn-bg);}
+  .choice .badge{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    background:var(--teal-700);color:#fff;font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .choice.correct .badge{background:var(--ok-text);}
+  .choice.wrong .badge{background:var(--warn-text);}
+
+  .hint-toggle{
+    width:100%;background:none;border:1.5px dashed var(--teal-500);
+    color:var(--teal-700);font-weight:700;font-size:13.5px;
+    padding:11px 14px;border-radius:10px;cursor:pointer;
+    margin-bottom:14px;transition:background .15s ease;
+  }
+  .hint-toggle:hover{background:var(--teal-100);}
+  .hint-box{
+    display:none;font-size:13.5px;line-height:1.7;color:var(--teal-700);
+    background:var(--teal-100);border-radius:10px;padding:14px 16px;margin:-4px 0 14px;
+  }
+  .hint-box.show{display:block;}
+
+  .result-card{display:none;padding:0;}
+  .result-card.show{display:block;}
+  .result-body{padding:22px 22px 24px;}
+  .result-flag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:800;padding:6px 12px;
+    border-radius:999px;margin-bottom:14px;
+  }
+  .result-flag.ok{background:var(--ok-bg);color:var(--ok-text);border:1px solid var(--ok-line);}
+  .result-answer{font-size:15px;font-weight:800;color:var(--teal-900);margin:0 0 14px;line-height:1.5;}
+  .result-explain-title{font-size:13px;font-weight:800;color:var(--teal-700);margin:0 0 8px;letter-spacing:0.02em;}
+  .result-explain{font-size:14.5px;line-height:1.8;color:#3c4744;margin:0;white-space:pre-line;}
+  .footer-note{text-align:center;font-size:11.5px;color:#9aa6a3;margin-top:10px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-eyebrow"><span class="dot"></span>Rx 트루버디 임상 증례 퀴즈</div>
+  <h1>비만의 추가적인 혈당강하가 필요한 당뇨병 환자</h1>
+  <p class="subtitle">Obesity Case · 고도비만과 간수치 증가를 동반한 2형 당뇨병 환자</p>
+
+  <div class="card">
+    <div class="photo-wrap">
+      <span class="case-tag" id="caseTag">Case</span>
+      <img src="photo1.jpg" alt="환자 사례 이미지" id="caseImg">
+    </div>
+    <div class="case-body">
+      <span class="case-label">증례 요약</span>
+      <h2 class="case-title">MET + SGLT-2i + DPP4-i 복용 중 혈당 미달성인 71세 고도비만 남성</h2>
+      <p class="case-desc">
+        71세 남성 당뇨병 환자로 MET + SGLT-2i + DPP4-i를 복용 중이나,
+        <b>HbA1c 7.8%로 추가적인 혈당 관리</b>가 필요하며,
+        <b>BMI 36.2로 고도의 비만</b>을 동반한 당뇨병 환자입니다.
+        또한, <b>최근 간수치가 증가</b>하는 문제가 발생하였습니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="card question-card">
+    <p class="question-text">고도의 비만을 동반하고, 추가적인 혈당강하 효과가 필요하며, 간수치 개선까지 필요한 환자에게 추천되는 약제 조합은 무엇일까요?</p>
+
+    <div class="choices">
+      <button class="choice" data-key="1"><span class="badge">A</span><span>MET + SGLT-2i + SU</span></button>
+      <button class="choice" data-key="2"><span class="badge">B</span><span>MET + 인슐린 요법</span></button>
+      <button class="choice" data-key="3"><span class="badge">C</span><span>MET + DPP4-i + SU</span></button>
+      <button class="choice" data-key="4"><span class="badge">D</span><span>MET + 트루버디</span></button>
+    </div>
+
+    <button class="hint-toggle" id="hintToggle">💡 힌트 보기</button>
+    <div class="hint-box" id="hintBox">
+      고도비만과 간수치 증가를 동반한 환자에서, 인슐린 저항성을 직접 개선하여 간수치를 낮추고 ADA 가이드라인에서 혈당강하 효과가 '높음'으로 분류된 약제 조합을 떠올려 보세요.
+    </div>
+  </div>
+
+  <div class="card result-card" id="resultCard">
+    <div class="result-body" id="resultBody"></div>
+  </div>
+
+  <p class="footer-note">본 콘텐츠는 의료 전문가를 위한 학술 정보입니다.</p>
+</div>
+
+<script>
+  const choices = document.querySelectorAll('.choice');
+  const hintToggle = document.getElementById('hintToggle');
+  const hintBox = document.getElementById('hintBox');
+  const resultCard = document.getElementById('resultCard');
+  const resultBody = document.getElementById('resultBody');
+  const caseImg = document.getElementById('caseImg');
+  const caseTag = document.getElementById('caseTag');
+
+  hintToggle.addEventListener('click', () => {
+    hintBox.classList.toggle('show');
+    hintToggle.textContent = hintBox.classList.contains('show') ? '힌트 닫기' : '💡 힌트 보기';
+  });
+
+  choices.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selectedKey = btn.dataset.key;
+      const isCorrect = selectedKey === '4';
+
+      choices.forEach(c => c.classList.remove('selected','correct','wrong'));
+
+      if(isCorrect){
+        btn.classList.add('correct');
+        caseImg.src = 'photo2.jpg';
+        caseTag.textContent = '정답';
+        resultBody.innerHTML = `
+          <div class="result-flag ok">✓ 정답입니다</div>
+          <p class="result-answer">정답: D. MET + 트루버디</p>
+          <p class="result-explain-title">해설</p>
+          <p class="result-explain">본 환자는 고도의 비만을 동반한 당뇨환자의 사례입니다.
+최근 간수치가 증가한 이 환자는 Pioglitazone을 통해 인슐린 저항성을 개선하고 간수치를 낮출 수 있습니다.
+또한, ADA Guideline에서 혈당강하효과가 높음으로 분류된 조합으로 약제를 변경함으로써 추가적인 혈당강하효과까지 기대할 수 있는 Case입니다.</p>
+        `;
+        resultCard.classList.add('show');
+      } else {
+        btn.classList.add('wrong');
+        caseImg.src = 'photo3.jpg';
+        caseTag.textContent = '오답';
+        resultCard.classList.remove('show');
+        resultBody.innerHTML = '';
+      }
+    });
+  });
+</script>
+</body>
+</html>
